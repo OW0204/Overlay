@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Intro</title>
+<style>
+  html,body{height:100%;margin:0;}
+  #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:999999;overflow:hidden;}
+  video{width:100%;height:100%;object-fit:cover;display:block;}
+  #controls{position:absolute;top:18px;right:20px;display:flex;gap:8px}
+  button{background:rgba(255,255,255,0.9);border:0;padding:8px 12px;border-radius:6px;font-weight:600;cursor:pointer;}
+  #status{color:#fff;font-size:13px;padding:6px 10px;background:rgba(0,0,0,0.4);border-radius:6px}
+  .hide{opacity:0;pointer-events:none;transition:opacity .5s ease}
+</style>
+</head>
+<body>
+  <div id="overlay" role="dialog" aria-hidden="false">
+    <video id="ovideo" autoplay muted playsinline preload="metadata">
+      <source src="https://ik.imagekit.io/ihenvbhqkv/Opening%20Screen.mp4?updatedAt=1762341550076" type="video/mp4">
+      Your browser does not support video.
+    </video>
+    <div id="controls">
+      <button id="skip">Skip</button>
+      <button id="enter" style="display:none">Enter Site</button>
+      <div id="status">Loading...</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  var overlay = document.getElementById('overlay');
+  var video = document.getElementById('ovideo');
+  var skip = document.getElementById('skip');
+  var enter = document.getElementById('enter');
+  var status = document.getElementById('status');
+
+  // Fallback auto-hide after 5s
+  var fb = setTimeout(function(){ status.textContent='Taking too long — click Enter'; showEnter(); }, 5000);
+
+  video.addEventListener('loadedmetadata', function(){ status.textContent='Loaded'; });
+  video.addEventListener('canplay', function(){ status.textContent='Playing'; video.play().catch(function(e){ console.warn('play blocked',e); showEnter(); }); });
+  video.addEventListener('ended', function(){ clearFB(); hideOverlay(); }, {once:true});
+  video.addEventListener('error', function(e){ console.error('video error', e); status.textContent='Video error — enter site'; showEnter(); });
+
+  skip.addEventListener('click', function(){ clearFB(); hideOverlay(); });
+  enter.addEventListener('click', function(){ clearFB(); hideOverlay(); });
+
+  function showEnter(){ enter.style.display='inline-block'; status.textContent='Click Enter to continue'; try{ video.pause(); }catch(e){} }
+  function clearFB(){ if(fb){ clearTimeout(fb); fb=null; } }
+  function hideOverlay(){ overlay.classList.add('hide'); setTimeout(function(){ try{ window.parent.postMessage({type:'overlay-closed'}, '*'); }catch(e){}; try{ overlay.remove(); }catch(e){} }, 600); }
+})();
+</script>
+</body>
+</html>
